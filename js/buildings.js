@@ -8,6 +8,8 @@
  * `attribution`.
  * No generated footprints, nearest-building joins, sales or measured-height claims.
  */
+import {interiorPoint, pointInRing} from './shell/venue-campus.js';
+
 const SOURCE = 'camera-venue-buildings';
 const EXTRUSION = 'camera-venue-buildings-3d';
 const OUTLINE = 'camera-venue-buildings-outline';
@@ -55,6 +57,8 @@ export function renderableExtrusions(features = [], {zoom = Infinity, enabled = 
       && Number.isFinite(top) && top > base;
   });
 }
+
+const ringsOf = g => (g?.type === 'Polygon' ? [g.coordinates[0]] : g?.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : []);
 
 function colors(theme) {
   // Host buildings are map context, not a category: LDS map.activeLayer role
@@ -112,6 +116,7 @@ export function installVenueBuildings(map, geojson, options = {}) {
   let theme = options.theme || 'light';
   let disposed = false;
   let displayed = [];
+  let campus = [];
   let coverage;
   const onSelect = typeof options.onSelect === 'function' ? options.onSelect : null;
   const before = options.beforeId && map.getLayer(options.beforeId) ? options.beforeId : undefined;
@@ -166,18 +171,35 @@ export function installVenueBuildings(map, geojson, options = {}) {
       if (properties.height_status === 'citymeter_model_estimate') estimatedHosts.add(properties.host_id);
       if (properties.height_status === 'model_height_review') disputedHosts.add(properties.host_id);
     }
+    // A mall's campus (js/shell/venue-campus.js), for its rows on view. A mall with a published footprint keeps it: only the
+    // other buildings of its checked site join, and none that footprint already holds.
+    const published = new Map();
+    for (const f of displayed) for (const id of list(f.properties.mall_ids)) published.set(String(id), [...(published.get(String(id)) || []), ...ringsOf(f.geometry)]);
+    const campusVenues = new Set();
+    for (const feature of campus) {
+      const ids = list(feature.properties?.outlet_ids).filter(id => byId.has(String(id))).map(String);
+      if (!ids.length) continue;
+      const mall = String(list(feature.properties.mall_ids)[0] || ''), own = published.get(mall);
+      if (own && (feature.properties.match_method !== 'site' || own.some(ring => pointInRing(interiorPoint({outer: feature._ring, holes: []}), ring)))) continue;
+      const rs = ids.map(id => byId.get(id));
+      ids.forEach(id => matched.add(id));
+      rs.forEach(r => venues.add(r.venue));
+      campusVenues.add(mall);
+      displayed.push({...feature, properties: {...feature.properties, selected_outlet_ids: ids, selected_pos: ids.length,
+        selected_brands: new Set(rs.map(r => r.brand)).size, height_label: buildingHeightLabel(feature.properties)}});
+    }
     const unmatchedRows = currentRows.filter(r => !matched.has(String(r.id)));
     coverage = {
       totalRows: byId.size, matchedRows: matched.size, unmatchedRows: unmatchedRows.length,
       matchedVenues: venues.size, unmatchedVenues: new Set(unmatchedRows.map(r => r.venue)).size,
-      hostBuildings: hosts.size, features: displayed.length,
+      hostBuildings: hosts.size, campusVenues: campusVenues.size, features: displayed.length,
       unknownHeightBuildings: unknownHosts.size, estimatedHeightBuildings: estimatedHosts.size,
       disputedHeightBuildings: disputedHosts.size,
       unmatchedRowIds: unmatchedRows.map(r => r.id), enabled,
       geometryRole: 'host_building_not_shop_unit', fallbackHeightM: 3,
     };
     const source = map.getSource(SOURCE);
-    if (source) source.setData({type: 'FeatureCollection', features: displayed});
+    if (source) source.setData({type: 'FeatureCollection', features: displayed.map(({_ring, ...f}) => f)});
     const palette = colors(theme);
     if (map.getLayer(EXTRUSION)) {
       map.setLayoutProperty(EXTRUSION, 'visibility', enabled ? 'visible' : 'none');
@@ -228,7 +250,9 @@ export function installVenueBuildings(map, geojson, options = {}) {
     const visible = layer && (!map.getLayoutProperty || map.getLayoutProperty(EXTRUSION, 'visibility') !== 'none');
     return renderableExtrusions(displayedFeatures(), {zoom: map.getZoom?.() ?? Infinity, enabled: Boolean(visible)});
   }
-  const controller = {update, getCoverage, displayedFeatures, visibleExtrusionFeatures, dispose};
+  /** Replace the found campus buildings (features of js/shell/venue-campus.js) and redraw. */
+  function setCampusFeatures(features) { campus = Array.isArray(features) ? features : []; return update(); }
+  const controller = {update, getCoverage, displayedFeatures, visibleExtrusionFeatures, setCampusFeatures, dispose};
   active.set(map, controller);
   update();
   return controller;
