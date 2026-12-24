@@ -2,7 +2,7 @@
  * Venue presence on original building footprints and CityMETER building parts —
  * the research master's building join (tab 13_BUILDINGS), mapped by the data build.
  * Source semantics: CityMETER production CmDatasetBuilding3dPlugin (baseM/topM;
- * 3 m display fallback), https://landometer.com/api/v2/citymeter-v3/building.
+ * 3 m display fallback), the CityMETER production building layer.
  * Original polygons and CityMETER parts (OSM-derived) © OpenStreetMap
  * contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright) — per feature
  * `attribution`.

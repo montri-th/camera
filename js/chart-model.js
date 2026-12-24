@@ -1,5 +1,5 @@
-import {summarizeNeighborhoods} from './neighborhoods.js?v=20261023-camera-r4';
-import {bannersOf, bannerSegmentsOf, uniqueOutletRows, normalizeCountMetric, rankByMetric} from './model.js?v=20261023-camera-r4';
+import {summarizeNeighborhoods} from './neighborhoods.js?v=20261225-r2';
+import {bannersOf, bannerSegmentsOf, uniqueOutletRows, normalizeCountMetric, rankByMetric} from './model.js?v=20261225-r2';
 
 const text = value => String(value ?? '').trim();
 /** Distinct counted banners (แบรนด์) of the rows; a co-branded outlet contributes each banner. */

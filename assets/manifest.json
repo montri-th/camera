@@ -126,8 +126,8 @@
     },
     {
       "path": "data/brand-logos.json",
-      "sha256": "4c5ef963010400025012c522845b8f217c154681368c56b31a606399aa63c760",
-      "bytes": 25445,
+      "sha256": "bbeba6361c6afbc544b0f3d15955e262972404798a034c25b939a3000de43f2c",
+      "bytes": 25478,
       "scope": "Store-banner logo registry — explicitly empty (meta.status not_collected); pins carry banner-name chips instead"
     },
     {
@@ -162,14 +162,14 @@
     },
     {
       "path": "data/venue-logos.json",
-      "sha256": "333cd5c4770833a43cec4b766c777022f9caa46c98e39bdfd8fcfb2acbbd3bd9",
-      "bytes": 88099,
+      "sha256": "b01358171ce693cc181c3664969532322b12b0d20f7b4b0f9aa3872d8d926b90",
+      "bytes": 88149,
       "scope": "Venue-logo registry (research sheet tab 10_VENUE_LOGOS): 30 assets, 31 venue labels, 30 CityMETER hosts; lookup by host id then exact label"
     },
     {
       "path": "assets/venue-logos-manifest.json",
-      "sha256": "0d78a4796a907a3640183b995a85eab375797f1a6ea2e38430070c876c687bf1",
-      "bytes": 31690,
+      "sha256": "639c546b9dbc051813ec578c272288803bb232dbbcb12823a5d587f44447e4ed",
+      "bytes": 31740,
       "scope": "Per-file provenance of the venue logos (public source page / asset URL, sha256 per the sheet, origin)"
     },
     {

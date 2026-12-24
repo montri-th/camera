@@ -1,0 +1,6 @@
+{
+  "about": "What scripts/publication_filter.py reads in this repository, and what it leaves out besides contact data and service addresses.",
+  "files": ["data/*.json", "data/*.geojson", "assets/*-manifest.json"],
+  "countsIn": {"file": "data/camera.json", "key": "meta"},
+  "assetManifest": "assets/manifest.json"
+}

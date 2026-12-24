@@ -3,7 +3,7 @@
   "schemaVersion": "1.4.0",
   "documentType": "product-statement",
   "productId": "citymeter-camera-shops",
-  "productVersion": "0.7.23",
+  "productVersion": "0.7.24",
   "updatedOn": "2026-10-23",
   "humanDocument": "../PRODUCT_STATEMENT.md",
   "standard": "Product Brief — CityMETER v6 §1.6.3 metadata block; Master Brand Brief v0.5.3 §7.2 / §3.7",
@@ -304,7 +304,7 @@
     {
       "name": "CityMETER Shopping Center API",
       "owner": "Landometer",
-      "url_or_reference": "https://landometer.com/api/v2/citymeter-v3/shopping-center",
+      "url_or_reference": "https://landometer.com/v3/citymeter?d=shoppingCenter",
       "data_type": "derived"
     },
     {
@@ -316,19 +316,19 @@
     {
       "name": "CityMETER Grocery (hypermarket records — candidate hosts in the app's host-link proposals; no published row uses them)",
       "owner": "Landometer",
-      "url_or_reference": "https://landometer.com/api/v2/citymeter-v3/grocery",
+      "url_or_reference": "https://landometer.com/v3/citymeter?d=grocery",
       "data_type": "derived"
     },
     {
       "name": "CityMETER production Locales",
       "owner": "Landometer",
-      "url_or_reference": "https://landometer.com/api/v2/citymeter-v3/base/mvt/ML",
+      "url_or_reference": "CityMETER production neighbourhood layer",
       "data_type": "derived"
     },
     {
       "name": "Host buildings: OpenStreetMap footprints and CityMETER building parts (OSM-derived), selected by the research master building join",
       "owner": "OpenStreetMap contributors (ODbL 1.0) / Landometer",
-      "url_or_reference": "https://www.openstreetmap.org/copyright · https://landometer.com/api/v2/citymeter-v3/building",
+      "url_or_reference": "https://www.openstreetmap.org/copyright · CityMETER production building layer",
       "data_type": "derived"
     },
     {

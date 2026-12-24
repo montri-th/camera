@@ -16,7 +16,7 @@
  *   - a store is not a crumb (it is a record, not a container) — the panel heading names it;
  *   - with four crumbs on narrow screens the upper levels collapse behind “…”.
  */
-import {provinceByName, provinceByCode} from './model.js?v=20261023-camera-r4';
+import {provinceByName, provinceByCode} from './model.js?v=20261225-r2';
 import {buildBreadcrumb as shellBreadcrumb, renderBreadcrumb, breadcrumbText} from './shell/breadcrumb.js';
 
 /** Production carries no camera-shops dataset yet: crumbs link the place alone (no `?d=`). */

@@ -24,12 +24,14 @@ host building they belong to; this build verifies and maps, it never adds, moves
 CityMETER Shopping Center detail points, never shopfronts; missing stays missing (null); no nearest-neighbour joins;
 no private (Drive) URLs and no phone numbers in public files.
 """
-import argparse, csv, hashlib, json, re, shutil
+import argparse, csv, hashlib, json, re, shutil, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-API = 'https://landometer.com/api/v2/citymeter-v3'
+sys.path.insert(0, str(ROOT / 'scripts'))
+from publication_filter import clean  # noqa: E402
+
 AS_OF = '2026-10-22'
 SHEET = 'CityMETER Camera Shops Thailand — Research Master 2026-10-22'
 RESEARCH_REVISION = '2026-10-22T13:13:29Z'  # Drive modifiedTime of the exported revision
@@ -37,6 +39,11 @@ PRIVATE = re.compile(r'(^|\.)(drive\.google\.com|docs\.google\.com|drive\.userco
 # The master's venue_join_status (12_SPATIAL_JOIN, 02_STORES) → the row's venueJoin code.
 VENUE_JOIN = {'จับคู่ venue แล้ว': 'joined', 'รอตรวจชื่อหรือขอบเขต': 'held',
               'มีชื่อ venue รอตรวจทะเบียน': 'awaiting_registry', 'ไม่มี venue ที่ยืนยัน': 'no_venue'}
+
+def publish(value, name, **style):
+    """Write a public file, without contact data and service addresses (scripts/publication_filter.py)."""
+    json.dump(clean(value, name), open(ROOT / name, 'w', encoding='utf-8'), ensure_ascii=False, **style)
+
 
 def public_https(value):
     value = (value or '').strip()
@@ -203,8 +210,7 @@ def main():
         ],
     }
     ROOT.joinpath('data').mkdir(exist_ok=True)
-    json.dump({'meta': meta, 'rows': rows, 'centers': centers, 'brands': registry},
-              open(ROOT / 'data' / 'camera.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    publish({'meta': meta, 'rows': rows, 'centers': centers, 'brands': registry}, 'data/camera.json', separators=(',', ':'))
 
     # ---- neighborhoods = CityMETER production Locales holding a camera venue ----
     loc = json.load(open(build / 'locales.geojson'))
@@ -236,15 +242,15 @@ def main():
             agree += 1
         else:
             raise SystemExit(f"Locale membership differs from production locatePoint for {v['label']}: {hits} vs {v.get('locale')}")
-    json.dump({'type': 'FeatureCollection', 'name': 'CityMETER production Locales holding camera venues',
+    publish({'type': 'FeatureCollection', 'name': 'CityMETER production Locales holding camera venues',
                'metadata': {'version': f'{AS_OF}-r2', 'checkedOn': AS_OF, 'methodURL': 'docs/NEIGHBORHOOD_METHOD.md',
                             'crs': 'OGC:CRS84 / WGS84 longitude, latitude',
                             'coverage': 'Bangkok Locales of CityMETER production that contain at least one joined camera venue host point. Production has no Locales outside Bangkok.',
                             'membership': 'Point-in-polygon on the host point, independent of filters; no nearest fallback.',
                             'membershipCheck': f'{agree}/{total} Bangkok host points: point-in-polygon on these polygons equals production base/locatePoint (checked {AS_OF})',
-                            'source': f'{API}/base/mvt/ML/{{z}}/{{x}}/{{y}} (production Locale tiles); ids equal production Locale uuids',
+                            'source': 'CityMETER production neighbourhood layer (production Locale tiles); ids equal production Locale uuids',
                             'provinceCodes': 'provinceCode = CityMETER production province path code'},
-               'features': feats}, open(ROOT / 'data' / 'neighborhoods.geojson', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+               'features': feats}, 'data/neighborhoods.geojson', separators=(',', ':'))
 
     # ---- host buildings = the research master's building join ----
     master = json.load(open(a.buildings))
@@ -308,7 +314,7 @@ def main():
         }})
     if len(out_feats) != len(tab):
         raise SystemExit(f'{len(out_feats)} building features vs {len(tab)} rows in 13_BUILDINGS')
-    json.dump({'type': 'FeatureCollection', 'metadata': {
+    publish({'type': 'FeatureCollection', 'metadata': {
         'as_of': AS_OF, 'scope': 'Host buildings of camera-shop outlets (a footprint is the host building, not the shop unit)',
         'source': f'{SHEET} (revision {RESEARCH_REVISION}): building join, tab 13_BUILDINGS and its feature file CityMETER_Camera_Shops_Venue_Buildings_2026-10-22.geojson; every feature equals its 13_BUILDINGS row (id, geometry sha256, heights, linked outlets)',
         'attribution': '© OpenStreetMap contributors (ODbL 1.0)', 'license': master['metadata'].get('license'),
@@ -319,7 +325,7 @@ def main():
         'limitations': ['Original footprints and parts only; no rectangles, circles or nearest-building replacements.',
                         'A building is the host building of the joined venue (point containment and host identity tested separately by the research master); it does not prove floor, unit or entrance.',
                         'Heights are source or model estimates, not surveys; 3 m is a display fallback when none is known.']},
-        'features': out_feats}, open(ROOT / 'data' / 'venue-buildings.geojson', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        'features': out_feats}, 'data/venue-buildings.geojson', separators=(',', ':'))
 
     # ---- brand logos: not collected for this dataset (sheet columns prepared, no files) ----
     json.dump({'meta': {'asOf': AS_OF, 'status': 'not_collected', 'note': 'Store-banner logos are not collected in the research master yet (01_BRANDS logo columns prepared, no files). Pins show the banner name as a text label instead.'}, 'brands': []},
@@ -391,9 +397,8 @@ def main():
                     'licenseNote': 'การรวบรวมไฟล์ไม่ใช่ใบอนุญาตเครื่องหมายการค้า สิทธิ์ยังเป็นของเจ้าของ',
                     'reuse': f"{sum(1 for f in files if f['origin'] == 'luxury_brands_install_set')} files byte-identical to the Luxury Brands install set, {sum(1 for f in files if f['origin'] != 'luxury_brands_install_set')} downloaded from the sheet's Drive file links; every file matches the sheet sha256 (Drive links are not published)"},
            'assets': list(assets.values()), 'venues': venue_entries, 'centers': list(center_entries.values()), 'issues': issues}
-    json.dump(reg, open(ROOT / 'data' / 'venue-logos.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    json.dump({'checkedOn': AS_OF, 'source': reg['meta']['registry'], 'status': reg['meta']['status'], 'files': files, 'issues': issues},
-              open(ROOT / 'assets' / 'venue-logos-manifest.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    publish(reg, 'data/venue-logos.json', indent=1)
+    publish({'checkedOn': AS_OF, 'source': reg['meta']['registry'], 'status': reg['meta']['status'], 'files': files, 'issues': issues}, 'assets/venue-logos-manifest.json', indent=1)
 
     print(json.dumps(meta, ensure_ascii=False, indent=1))
     print('centers', len(centers), 'neighborhoods', len(feats), 'host features', len(out_feats), 'host venues', len(hosts), 'matched rows', len(matched))

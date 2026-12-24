@@ -11,9 +11,9 @@
  * - segment mixes count (outlet × banner) pairs by each banner's own segment
  * - exclusive/shared compare ALL assigned neighborhoods in the selection, never a top-N
  */
-import {SEGMENTS, CHANNELS, hasPoint, isClosed, bannersOf, bannerSegmentsOf} from './model.js?v=20261023-camera-r4';
-import {assignNeighborhood, summarizeNeighborhoods} from './neighborhoods.js?v=20261023-camera-r4';
-import {buildNeighborhoodChartModel} from './chart-model.js?v=20261023-camera-r4';
+import {SEGMENTS, CHANNELS, hasPoint, isClosed, bannersOf, bannerSegmentsOf} from './model.js?v=20261225-r2';
+import {assignNeighborhood, summarizeNeighborhoods} from './neighborhoods.js?v=20261225-r2';
+import {buildNeighborhoodChartModel} from './chart-model.js?v=20261225-r2';
 
 const text = value => String(value ?? '').trim();
 const areaId = feature => feature?.properties?.id ?? feature?.id;
