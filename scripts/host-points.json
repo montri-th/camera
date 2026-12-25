@@ -1,0 +1,76 @@
+{
+ "schema": "citymeter-camera-host-points/1",
+ "readOn": "2026-12-26",
+ "hosts": [
+  {
+   "mallId": "ea2376ff-1967-4758-b7ea-5e5121f73a4e",
+   "name": "EmQuartier",
+   "from": [
+    13.7306812,
+    100.5697999
+   ],
+   "to": [
+    13.732406,
+    100.569739
+   ],
+   "rows": 1,
+   "checkedOn": "2026-12-16"
+  },
+  {
+   "mallId": "09ec1ff1-6dab-4485-b69c-f219ea350957",
+   "name": "Central Nakhon Si",
+   "from": [
+    8.381611,
+    99.9698635
+   ],
+   "to": [
+    8.381639,
+    99.969658
+   ],
+   "rows": 1,
+   "checkedOn": "2026-12-16"
+  },
+  {
+   "mallId": "626575d4-d923-4536-b953-26f1ae11fd5d",
+   "name": "Central Westville",
+   "from": [
+    13.8044473,
+    100.4487991
+   ],
+   "to": [
+    13.803854,
+    100.448233
+   ],
+   "rows": 1,
+   "checkedOn": "2026-12-16"
+  },
+  {
+   "mallId": "488ab587-e675-4a2b-983e-f47687507dc2",
+   "name": "Future Park & Zpell",
+   "from": [
+    13.986918,
+    100.618447
+   ],
+   "to": [
+    13.989998,
+    100.616844
+   ],
+   "rows": 7,
+   "checkedOn": "2026-12-16"
+  },
+  {
+   "mallId": "21ea9aa4-7e0a-491d-bad4-30c87269dd1a",
+   "name": "EmSphere",
+   "from": [
+    13.7313364,
+    100.566575
+   ],
+   "to": [
+    13.732054,
+    100.566003
+   ],
+   "rows": 1,
+   "checkedOn": "2026-12-16"
+  }
+ ]
+}

@@ -43,6 +43,16 @@ test('source points and accepted host joins are independent, with no invented ho
   assert.ok(data.centers.every(c => c.kind === 'shopping_center'));
 });
 
+test('the malls whose reference point was checked again stand on the accepted point, with every shop that uses it', () => {
+  const {readOn, hosts} = JSON.parse(readFileSync(new URL('../scripts/host-points.json', import.meta.url), 'utf8'));
+  assert.equal(data.meta.hostPointsReadOn, readOn);
+  for (const h of hosts) {
+    const c = centers.get(h.mallId), rows = data.rows.filter(r => r.mallId === h.mallId);
+    assert.deepEqual([c.latitude, c.longitude], h.to, h.name);
+    assert.ok(rows.length === h.rows && rows.every(r => r.latitude === h.to[0] && r.longitude === h.to[1]), h.name);
+  }
+});
+
 test('held registry identities stay held; independently reviewed named geometry cannot create a CityMETER host', () => {
   const held = [...new Set(data.rows.filter(r => r.venueJoin === 'held').map(r => r.venue))].sort();
   assert.deepEqual(held, [...data.meta.heldVenues].sort());
