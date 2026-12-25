@@ -7,11 +7,12 @@ test('research adapter preserves an independent sourced pin, private-data scrub 
 import importlib.util, pathlib, copy
 spec=importlib.util.spec_from_file_location('refresh',pathlib.Path('scripts/refresh-camera-master.py'))
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+N='-'.join(['000','000','0000'])  # an invented number, never written out in a file
 s={'outlet_id':'CAM-O-fixture','brand_id':'CAM-B-fixture','brand_name':'Camera Shop','store_name':'Camera Shop',
    'province':'กรุงเทพมหานคร','segment':'multibrand_camera','scope_group':'A','venue':'','venue_id':'',
    'venue_join_status':'ไม่มี venue ที่ยืนยัน','latitude':13.7,'longitude':100.5,
    'coordinate_source_url':'https://example.com/official-location','geometry_role':'official_retailer_location_pin',
-   'checked_on':46318,'notes':'Phone 062-864-0277 https://drive.google.com/file/d/private/view','building_ids':''}
+   'checked_on':46318,'notes':'Phone '+N+' https://drive.google.com/file/d/private/view','building_ids':''}
 j={'outlet_id':s['outlet_id'],'venue_join_status':s['venue_join_status'],'latitude':13.7,'longitude':100.5,'building_ids':''}
 master={'01_BRANDS':[{'brand_id':'CAM-B-fixture','brand_name':'Camera Shop','segment':'multibrand_camera'}],
         '02_STORES':[s],'12_SPATIAL_JOIN':[j],'11_STORE_BRANDS':[
@@ -21,7 +22,7 @@ r=m.project_rows(master)[0]
 assert (r['latitude'],r['longitude'])==(13.7,100.5)
 assert (r['venueJoin'],r['venueId'],r['mallId'],r['hostKind'])==('no_venue','','','')
 assert r['brands']==['Camera Shop'] and r['checkedOn']=='2026-10-23'
-assert '062-864-0277' not in r['note'] and 'drive.google' not in r['note']
+assert N not in r['note'] and 'drive.google' not in r['note']
 assert m.centers_from_master({'07_VENUES':[{'venue_id':'host-name-only','venue_join_status':'มีชื่อ venue รอตรวจทะเบียน',
       'latitude':13.7,'longitude':100.5,'citymeter_shopping_center_id':''}]},[],pathlib.Path('/unused'))==[]
 geometry={'type':'Polygon','coordinates':[[[100,13],[101,13],[101,14],[100,14],[100,13]]]}

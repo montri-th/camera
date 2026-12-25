@@ -1,3 +1,14 @@
+# Verification record — Camera Shops 0.7.24 (2026-12-25)
+
+Contact data and service addresses out of the published files, quotations out of the documents, one cache tag for every module. No row, point, venue, logo or count changes.
+
+- `python3 -I scripts/publication_filter.py`: 1 outlet (both its links), 1 banner, 1 closed banner, 3 brand marks and 5 venue marks whose source is a LINE page, and 1 video channel in the tags of a building, keep their place and name the site; contact data leaves the note of 1 outlet; 107 venues, the points of 188 outlets, the building file and the neighbourhood file name the CityMETER source in words. A second run changes nothing (`--check`). Field by field against 0.7.23 only links, that note and the manifest differ.
+- `npm test` — **209/209 passed** (Node 22). `tests/publication-contact.test.js` fails on the files of 0.7.23.
+- Family checker (hub `scripts/check-new-demo.mjs`): the same five checks as before this release stay open.
+- Browser (local, Chromium, pinned MapLibre 5.6.2, no basemap tiles in this environment): the province list follows a filter change at once, as before this release. Store card with a withheld source at 1440 px and 393 px, venue card of a CityMETER record at 1440 px: no page error, no sideways scroll.
+- Not run: `scripts/refresh-camera-master.py` and `scripts/host-links/` (they need the research export and the address of the CityMETER service); they compile, and write through the filter.
+- Not checked: the live page (this release is not published yet), Safari and Firefox, real map tiles.
+
 # Verification checkpoint — Camera Shops 0.5.2 (2026-10-23)
 
 The 0.5.2 change restores all 34 retained source building parts whose outlet membership was lost in the 0.5.1 adapter. Preserving geometry and heights alone did not prove that those parts rendered; the new checks cover selection membership and actual visible source solids. Host extrusions start at zoom 13, matching background massing, and only currently visible positive-height extrusions suppress background geometry. Venue and selected-neighborhood x-ray draws after basemap labels; depth writing is enabled before its scissored depth clear. This prevents surrounding massing and ground street names from cutting through the selected solids.

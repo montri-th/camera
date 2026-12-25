@@ -22,8 +22,10 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 import shutil
+import sys
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
@@ -31,8 +33,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-API = 'https://landometer.com/api/v2/citymeter-v3'
-BKK = 'a29ec31e-3a36-4ab7-9670-7cef38873c80'
+sys.path.insert(0, str(ROOT / 'scripts'))
+from publication_filter import clean  # noqa: E402
+
+API = os.environ.get('CITYMETER_SERVICE', '').rstrip('/')     # the address of the CityMETER service is not written here
+BKK = 'กรุงเทพมหานคร'
 PRIVATE = re.compile(r'(^|\.)(drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com|googleusercontent\.com)$')
 PHONE = re.compile(r'(?<![\w-])(?:\+66[\s-]?|0)\d{1,2}[\s-]?\d{3}[\s-]?\d{3,4}(?![\w-])')
 JOIN_CODES = {
@@ -178,6 +183,12 @@ def fetch_bytes(url, cache):
     return raw
 
 
+def bangkok_id(cache):
+    """The service's id of Bangkok, from its own list of provinces."""
+    raw = fetch_bytes(f'{API}/base/info/lv0', cache / 'lv0.json')
+    return next(p['id'] for p in json.loads(raw)['value']['provinceInfos'] if p['nameTh'] == BKK)
+
+
 def production_points(points, cache):
     def get(p):
         lat, lng = p
@@ -237,8 +248,8 @@ def locale_polygons(base, locations, cache, as_of):
     import mapbox_vector_tile
     from shapely.geometry import Polygon, shape, mapping, Point
     from shapely.ops import unary_union
-    feats = {f['id']: copy.deepcopy(f) for f in base['features']}
-    needed = {v['locale']['id']: v['locale'] for v in locations.values() if (v.get('province') or {}).get('id') == BKK and (v.get('locale') or {}).get('id')}
+    feats, bangkok = {f['id']: copy.deepcopy(f) for f in base['features']}, bangkok_id(cache)
+    needed = {v['locale']['id']: v['locale'] for v in locations.values() if (v.get('province') or {}).get('id') == bangkok and (v.get('locale') or {}).get('id')}
     for lid, loc in sorted(needed.items()):
         if lid in feats:
             continue
@@ -285,11 +296,11 @@ def locale_polygons(base, locations, cache, as_of):
     polygons = [(lid, shape(f['geometry'])) for lid, f in feats.items()]
     bkk_count = 0
     for (lat, lng), observation in locations.items():
-        expected = (observation.get('locale') or {}).get('id') if (observation.get('province') or {}).get('id') == BKK else None
+        expected = (observation.get('locale') or {}).get('id') if (observation.get('province') or {}).get('id') == bangkok else None
         hits = [lid for lid, poly in polygons if poly.covers(Point(lng, lat))]
         if hits != ([expected] if expected else []):
             raise ValueError(f'Locale gate mismatch at {lat},{lng}: polygon {hits} vs production {expected}')
-        if (observation.get('province') or {}).get('id') == BKK:
+        if (observation.get('province') or {}).get('id') == bangkok:
             bkk_count += 1
     result = copy.deepcopy(base)
     result['features'] = sorted(feats.values(), key=lambda f: f['properties']['name'])
@@ -367,6 +378,8 @@ def main():
     ap.add_argument('--baseline-locales', default=str(ROOT / 'data/neighborhoods.geojson'))
     ap.add_argument('--baseline-buildings', default=str(ROOT / 'data/venue-buildings.geojson'))
     a = ap.parse_args()
+    if not API.startswith('https://'):
+        sys.exit('set CITYMETER_SERVICE to the address of the CityMETER service (https://…), as the team keeps it')
     master, baseline, cache = load(a.master), load(a.baseline_camera), Path(a.cache)
     rows = project_rows(master)
     if not {r['id'] for r in baseline['rows']}.issubset({r['id'] for r in rows}):
@@ -413,8 +426,8 @@ def main():
         shutil.copyfile(source, target)
     for filename, value in [('camera.json', camera), ('neighborhoods.geojson', locales), ('venue-buildings.geojson', buildings),
                             ('brand-logos.json', brand_logos), ('venue-logos.json', venue_logos)]:
-        write(ROOT / 'data' / filename, value)
-    write(ROOT / 'assets/venue-logos-manifest.json', venue_manifest)
+        write(ROOT / 'data' / filename, clean(value, f'data/{filename}'))                  # no contact data, no service address
+    write(ROOT / 'assets/venue-logos-manifest.json', clean(venue_manifest, 'assets/venue-logos-manifest.json'))
     (ROOT / 'assets/brand-logos.svg').write_text(sprite, encoding='utf-8')
     report = {'asOf': a.as_of, 'inputSHA256': digest(Path(a.master).read_bytes()), 'outlets': len(rows),
         'coordinateRows': meta['rowsWithCoordinates'], 'centers': len(centers), 'locales': len(locales['features']),

@@ -3,7 +3,7 @@
   "schemaVersion": "1.4.0",
   "documentType": "implementation-plan",
   "productId": "citymeter-camera-shops",
-  "productVersion": "0.7.23",
+  "productVersion": "0.7.24",
   "updatedOn": "2026-10-23",
   "brief": "product-brief.json",
   "statement": "product-statement.json",
@@ -50,7 +50,7 @@
     },
     "buildTimeSources": {
       "researchMaster": "Normalized refreshed research master2026-10-23 with source observations/roles and independent selected point, venue identity and building decisions; private inputs/cache and network-candidate ledger are not committed",
-      "citymeterProductionApi": "https://landometer.com/api/v2/citymeter-v3/ — shopping-center/detail/{id} (re-reads every host of the master join), base/mvt/ML (Locales, z15), base/locatePoint, base/info/lv0 + lv1 and province polygons (01_production_reference), grocery/overlayMvt (inTileType=SUBDISTRICT, z13 — proposals only)",
+      "citymeterProductionApi": "the CityMETER service (its address is given in CITYMETER_SERVICE, never written here) — shopping-center/detail/{id} (re-reads every host of the master join), base/mvt/ML (Locales, z15), base/locatePoint, base/info/lv0 + lv1 and province polygons (01_production_reference), grocery/overlayMvt (inTileType=SUBDISTRICT, z13 — proposals only)",
       "provinceFrames": "chingchai/OpenGISData-Thailand provinces.geojson, commit fafcea179cda88b689f5697c3866a449e79cd298, sha256 310c3adf5c3f5ce574e0ecbc4fadc5761f520d02050fcc3a6373fd9f22d011c0 (CC BY 4.0, DOPA-credited)",
       "luxuryBrands": "montri-th/luxurybrands 0.5: byte-identical venue-logo files (host footprints now come from the research master building join, which already carries the shared centres)",
       "pictogramSource": "google/material-design-icons variablefont/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf (sha256 32e40117…)"

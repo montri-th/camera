@@ -13,9 +13,9 @@
  * with 0 selected brands → lowest fill + zero outline), and out_of_scope for
  * everything outside the defined set (bare basemap, nothing drawn).
  */
-import {summarizeNeighborhoods} from './neighborhoods.js?v=20261023-camera-r4';
-import {buildCountScale, classify} from './scales.js?v=20261023-camera-r4';
-import {normalizeCountMetric, metricValue, COUNT_METRICS} from './model.js?v=20261023-camera-r4';
+import {summarizeNeighborhoods} from './neighborhoods.js?v=20261225-r2';
+import {buildCountScale, classify} from './scales.js?v=20261225-r2';
+import {normalizeCountMetric, metricValue, COUNT_METRICS} from './model.js?v=20261225-r2';
 
 export const FILL_MAX_ZOOM = 14.5;
 const SOURCE = 'neighborhoods';

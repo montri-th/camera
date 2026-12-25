@@ -11,7 +11,7 @@ Camera Shops ไม่ได้วาดขอบเขตย่านขึ้�
 
 ## รูปทรง
 
-- ถอดจาก vector tile `GET /api/v2/citymeter-v3/base/mvt/ML/{z}/{x}/{y}` (layer `base-ML`, props id/code/nameTh/nameEn) ที่ z15 รอบจุด host แต่ละจุด
+- ถอดจาก vector tile ของชั้นย่านใน CityMETER production (layer `base-ML`, props id/code/nameTh/nameEn) ที่ z15 รอบจุด host แต่ละจุด
 - ชิ้นของ Locale เดียวกันจากหลาย tile ถูก union เป็นรูปเดียว ลดจุดด้วย tolerance 0.000005° (ราว 0.5 ม.) และปัด 6 ตำแหน่ง — เพื่อแสดงผล ไม่ใช่ขอบเขตรังวัด
 - id ของ feature = uuid ของ Locale; `name` = `nameTh` ของ production; `nameEn`; `provinceCode` BKK; `productionUrl` = `/v3/citymeter/BKK/L/{uuid}?d=shoppingCenter`; `status` `production_locale`; `boundaryAuthority` = CityMETER production Locale (หน่วยวิเคราะห์ ไม่ใช่เขตปกครอง)
 

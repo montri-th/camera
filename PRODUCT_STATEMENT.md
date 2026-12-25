@@ -12,7 +12,7 @@ Winning strategy ของชุดข้อมูลนี้ เขียน�
 | Feature / dataset | Camera Shops — ย่าน สถานที่ และสาขาของร้านกล้องในประเทศไทย (ร้านกล้องหลายแบรนด์ · มือสองและฟิล์ม · ร้านแบรนด์ผู้ผลิต · โดรนและอุปกรณ์ภาพ · ช่องทางขายเสริม) |
 | รุ่นเอกสาร | 0.5.2 ·23ตุลาคม2569 — กู้และเพิ่มมวลอาคาร ปรับกรอบจังหวัดและหน่วยนับ |
 | สถานะ | Public research demo;0.5.2snapshot ไม่ใช่สำมะโนหรือหลักฐานว่า live deployment เสร็จแล้ว ดู release receipt แยก |
-| ผู้รับผิดชอบ | Landometer · CityMETER (owner: Montri) |
+| ผู้รับผิดชอบ | Landometer · CityMETER (owner: เจ้าของ) |
 | ผู้ใช้หลัก | ทีมขยายสาขาของร้านกล้อง (เครือข่ายใหญ่และร้านเฉพาะทาง) · ทีมค้าปลีกของผู้ผลิตกล้องและอุปกรณ์ภาพ · ทีม leasing ของศูนย์การค้าและ IT mall · นักวิเคราะห์ CityMETER และที่ปรึกษาด้านทำเล |
 | ชุดข้อมูลที่เกี่ยวข้อง |147named venues/107accepted CityMETERhosts;36production Locales;160buildingcontexts(145inside+12outside+3missing-selected-point),111features(76footprints+35parts),76/147venues;ย่านไม่ใช่เขตปกครองหรือcatchment |
 | แหล่งข้อมูล / วิธี (สรุป) | Official retailer/manufacturer/mall/contact sources, officialsourcepoints และ named map-targets ที่ตรวจตัวตนแล้ว; Canon camera-sales stockist undated จับกับcurrentPowerBuyspecificbranch/address ไม่ยืนยันสต็อก;พิกัด/venue/buildingเป็นคนละdecision |

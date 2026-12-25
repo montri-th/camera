@@ -14,7 +14,7 @@ want = {}
 for v in venues:
     if v.get('locale') and v['locale'].get('id'):
         want.setdefault(v['locale']['id'], v['locale']['name'])
-BKK = 'a29ec31e-3a36-4ab7-9670-7cef38873c80'  # production province id of กรุงเทพมหานคร (base/info/lv0)
+BKK = next(p['id'] for p in get_json(f'{API}/base/info/lv0', 'base/lv0.json')['value']['provinceInfos'] if p['nameTh'] == 'กรุงเทพมหานคร')
 lv1 = get_json(f'{API}/base/info/lv1/{BKK}', f'base/lv1/{BKK}.json')['value']
 info = {l['id']: l for l in lv1['localeInfos']}
 pieces = {lid: [] for lid in want}

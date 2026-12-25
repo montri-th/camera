@@ -3,7 +3,7 @@
   "schemaVersion": "1.4.0",
   "documentType": "product-brief",
   "productId": "citymeter-camera-shops",
-  "productVersion": "0.7.23",
+  "productVersion": "0.7.24",
   "updatedOn": "2026-10-23",
   "datasetCheckedOn": "2026-10-23",
   "researchRevision": "2026-10-23",
@@ -581,7 +581,7 @@
       "a venue outside every Locale, or without a host point, skips the ย่าน level (ประเทศไทย › ภูเก็ต › Central Phuket; ประเทศไทย › กรุงเทพมหานคร › Siam Square One)",
       "a store is never a crumb — the panel heading names it; the trail ends at its venue (or at ย่าน/จังหวัด for street shops)",
       "four or more levels fold the upper ones behind “…” on narrow screens (crumb-expand); the last two stay visible",
-      "venue ids come from data/camera.json centers[].id (Shopping Center: landometer.com/api/v2/citymeter-v3/shopping-center/detail/{id}; a Grocery record id is supported for hypermarket hosts but no row uses one in this release)",
+      "venue ids come from data/camera.json centers[].id (the CityMETER shopping centre record; a Grocery record id is supported for hypermarket hosts but no row uses one in this release)",
       "never invent a Locale or municipality id: places outside Bangkok have no ย่าน level because production has no Locale there"
     ]
   },

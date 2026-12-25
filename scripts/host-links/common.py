@@ -3,14 +3,17 @@
 Environment:
   CAMERA_RESEARCH  directory of the research master tab CSVs (02_STORES.csv, 07_VENUES.csv, …)   default ./work/research
   CAMERA_WORK      working/cache directory for production responses and outputs                   default ./work/build
+  CITYMETER_SERVICE  address of the CityMETER service (https://…), as the team keeps it
 
-All production calls go to the public CityMETER API (landometer.com) with curl and are cached under CAMERA_WORK,
-so a rerun on the same cache is deterministic. Outputs feed scripts/build-camera-data.py (--build CAMERA_WORK).
+All production calls go to the CityMETER service, whose address is not written here (CITYMETER_SERVICE), with curl and are
+cached under CAMERA_WORK, so a rerun on the same cache is deterministic. Outputs feed scripts/build-camera-data.py (--build CAMERA_WORK).
 """
-import json, math, os, subprocess, time
+import json, math, os, subprocess, sys, time
 from pathlib import Path
 
-API = 'https://landometer.com/api/v2/citymeter-v3'
+API = os.environ.get('CITYMETER_SERVICE', '').rstrip('/')
+if not API.startswith('https://'):
+    sys.exit('set CITYMETER_SERVICE to the address of the CityMETER service (https://…), as the team keeps it')
 RESEARCH = Path(os.environ.get('CAMERA_RESEARCH', 'work/research')).resolve()
 WORK = Path(os.environ.get('CAMERA_WORK', 'work/build')).resolve()
 WORK.mkdir(parents=True, exist_ok=True)

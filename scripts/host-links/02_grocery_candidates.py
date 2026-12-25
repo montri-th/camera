@@ -20,8 +20,8 @@ TARGETS = [
  ('บิ๊กซี อำนาจเจริญ', 'อำนาจเจริญ', 'บุ่ง', 'BIG_C'), ('บิ๊กซี อ่างทอง', 'อ่างทอง', 'โพสะ', 'BIG_C'),
  ('บิ๊กซี เชียงราย 2', 'เชียงราย', 'บ้านดู่', 'BIG_C'), ('บิ๊กซี เลย', 'เลย', 'นาอาน', 'BIG_C'),
 ]
-# Records found only in a neighbouring subdistrict's tile on review (the overlay tile is requested per subdistrict).
-EXTRA_SUBDISTRICTS = {'บิ๊กซี ศรีสะเกษ': ['8133f182-bd81-4e05-bcaa-5dc4d04cbaf1']}
+# Records found only in a neighbouring subdistrict's tile on review (the overlay tile is requested per subdistrict): official codes.
+EXTRA_SUBDISTRICTS = {'บิ๊กซี ศรีสะเกษ': ['330127']}
 
 lv0 = get_json(f'{API}/base/info/lv0', 'base/lv0.json')['value']['provinceInfos']
 pid = {p['nameTh']: p['id'] for p in lv0}
@@ -29,7 +29,7 @@ results = {}
 for venue, prov, sub, brand in TARGETS:
     lv1 = get_json(f'{API}/base/info/lv1/{pid[prov]}', f'base/lv1/{pid[prov]}.json')['value']
     subs = [s for s in lv1['subdistrictInfos'] if s['nameTh'] == sub]
-    subs += [{'id': sid, 'nameTh': '(neighbour)', 'extent': next(s['extent'] for s in subs)} for sid in EXTRA_SUBDISTRICTS.get(venue, [])]
+    subs += [{'id': next(s['id'] for s in lv1['subdistrictInfos'] if s['code'] == code), 'nameTh': '(neighbour)', 'extent': next(s['extent'] for s in subs)} for code in EXTRA_SUBDISTRICTS.get(venue, [])]
     feats = {}
     for s in subs:
         e = s['extent']; (w, so), (ea, no) = merc2ll(e[0], e[1]), merc2ll(e[2], e[3])

@@ -78,8 +78,8 @@ test('breadcrumb venue level: inside a core → 4 levels; outside every core →
   const storeCrumbs = buildBreadcrumb({area: siam, venue: paragon});
   assert.equal(storeCrumbs.at(-1).level, 'site');
   // The ย่าน is the production Locale: its crumb links /v3/citymeter/BKK/L/<uuid> (no `d`: production has no camera-shops dataset yet).
-  const locale = buildBreadcrumb({area: {id: 'a29ec31e-3a36-4ab7-9670-7cef38873c80', properties: {name: 'สยาม', provinceCode: 'BKK'}}});
-  assert.equal(locale.at(-1).href, 'https://landometer.com/v3/citymeter/BKK/L/a29ec31e-3a36-4ab7-9670-7cef38873c80');
+  const locale = buildBreadcrumb({area: {id: '00000000-0000-4000-8000-000000000001', properties: {name: 'สยาม', provinceCode: 'BKK'}}});
+  assert.equal(locale.at(-1).href, 'https://landometer.com/v3/citymeter/BKK/L/00000000-0000-4000-8000-000000000001');
   assert.equal(locale.at(-1).action, 'crumb-unit');
   assert.ok(renderBreadcrumb(storeCrumbs.map((c, i) => ({...c, current: i === storeCrumbs.length - 1}))).includes('aria-current'));
 });

@@ -15,7 +15,7 @@ test('source points and accepted host joins are independent, with no invented ho
     assert.ok(joinCodes.includes(r.venueJoin), r.id);
     if (r.latitude != null) {
       assert.ok(Number.isFinite(r.latitude) && Number.isFinite(r.longitude), r.id);
-      assert.match(r.coordinateSource, /^https:\/\//, r.id);
+      assert.match(r.coordinateSource, /^https:\/\/|^CityMETER shopping centre record$/, r.id);
       assert.ok(r.geometryRole && r.geometryRole !== 'not_collected', r.id);
     } else {
       assert.equal(r.longitude, null);
@@ -26,7 +26,7 @@ test('source points and accepted host joins are independent, with no invented ho
       assert.equal(r.hostKind, 'shopping_center');
       assert.ok(centers.has(r.mallId), r.id);
       const c = centers.get(r.mallId);
-      assert.equal(c.source, `https://landometer.com/api/v2/citymeter-v3/shopping-center/detail/${r.mallId}`);
+      assert.equal(c.source, 'CityMETER shopping centre record');
       if (r.geometryRole === 'host_complex_point_not_shopfront') {
         assert.deepEqual([r.latitude, r.longitude], [c.latitude, c.longitude], 'a host-reference point retains its own verified coordinates');
       }

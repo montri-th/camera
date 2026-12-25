@@ -17,9 +17,9 @@
  * subset, js/navigation.js PICTOGRAM_CONTRACT) so labels can stay one word; the
  * text is the meaning, the pictogram is decorative.
  */
-import {SEGMENTS, SEGMENT_SHORT, DEFAULT_COHORT, hasPoint, bannersOf, formatLabel, COUNT_METRICS, normalizeCountMetric, metricValue, rankByMetric} from './model.js?v=20261023-camera-r4';
-import {brandLogoMarkup, getBrandLogo} from './brand-logos.js?v=20261023-camera-r4';
-import {venueLogoMarkup, getVenueLogo} from './venue-logos.js?v=20261023-camera-r4';
+import {SEGMENTS, SEGMENT_SHORT, DEFAULT_COHORT, hasPoint, bannersOf, formatLabel, COUNT_METRICS, normalizeCountMetric, metricValue, rankByMetric} from './model.js?v=20261225-r2';
+import {brandLogoMarkup, getBrandLogo} from './brand-logos.js?v=20261225-r2';
+import {venueLogoMarkup, getVenueLogo} from './venue-logos.js?v=20261225-r2';
 
 const NUMBER = new Intl.NumberFormat('th-TH', {maximumFractionDigits: 0});
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -38,6 +38,24 @@ export function link(url, label, cls = 'source-link') {
   const u = safeURL(url);
   return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>` : '';
 }
+
+/**
+ * A source link — or, where the page's own address carries a telephone number, an e-mail address, a LINE account or a
+ * personal account, the site's name and why no link is shown (scripts/contact_rule.py, scripts/publication_filter.py).
+ */
+export function sourceLink(row, field, label, {brief = false} = {}) {
+  const site = row?.[`${field}Site`];
+  if (row?.[field]) return link(row[field], label);
+  if (!site) return '';
+  const name = `<span title="ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง"><span class="source-site" translate="no">${esc(site)}</span></span>`;
+  return brief ? `${name}<small>ไม่แสดงลิงก์</small>` : `<span class="source-withheld">${name} <span class="hint">ชื่อเว็บไซต์ของแหล่งที่ทะเบียนอ้าง</span><br><span class="hint">ไม่แสดงลิงก์ เพราะที่อยู่ของหน้านั้นมีข้อมูลติดต่อ</span></span>`;
+}
+/** What a CityMETER record is called on the page: the data names it in words, as it has no public page of its own. */
+export const isCityMeterRecord = source => /^CityMETER [a-z ]+ (?:record|layer)$/.test(source || '');
+export const venueSource = source => (isCityMeterRecord(source) ? '<span class="hint">ข้อมูลสถานที่จากระเบียนศูนย์การค้าของ CityMETER</span>' : '');
+/** Where a point comes from: a link, or the CityMETER record in words. */
+export const pointSource = (row, {brief = false} = {}) => (isCityMeterRecord(row?.coordinateSource)
+  ? `<span class="hint">${brief ? 'พิกัด: ระเบียน CityMETER' : 'พิกัดจากระเบียนศูนย์การค้าของ CityMETER'}</span>` : sourceLink(row, 'coordinateSource', 'พิกัด', {brief}));
 
 function thaiDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return iso || '';
@@ -202,7 +220,7 @@ export function renderVenue(v, {metric = 'brands'} = {}) {
       <p class="eyebrow">${esc(hostTypeLabel(v.type) || 'ศูนย์การค้า')}${v.area ? ` · <button type="button" class="link-button" data-action="select-area" data-id="${esc(v.area.id)}">${esc(v.area.name)}</button>` : ''}${logo?.roleLabel ? ` · <span class="venue-logo-role">${esc(logo.roleLabel)}</span>` : ''}</p>
       <h2>${esc(v.name)}</h2>${v.nameTh ? `<p class="subtle">${esc(v.nameTh)} · ${esc(v.province)}</p>` : `<p class="subtle">${v.venue && v.venue !== v.name ? `${esc(v.venue)} · ` : ''}${esc(v.province)}</p>`}
       <div class="metrics compact">${metricTile(v.brands, 'แบรนด์', 'brand')}${metricTile(v.pos, 'สาขา', 'store')}${v.gla ? metricTile(v.gla, 'GLA ตร.ม.', 'gla') : ''}</div>
-      ${v.source ? `<p class="links">${link(v.source, 'ศูนย์การค้านี้ใน CityMETER')}</p>` : ''}
+      ${v.source ? `<p class="links">${venueSource(v.source)}</p>` : ''}
     </section>
     <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภทแบรนด์')}<span class="hint">แบรนด์ / สาขา</span></div>${segmentBars(v.segmentMix, v.brands, metric)}</section>
     <section class="panel-section"><div class="section-heading">${heading('store', 'สาขา')}<span class="hint">${num(v.rows.length)}</span></div><ul class="outlet-list">${rows}</ul></section>`;
@@ -215,6 +233,15 @@ export function renderStore(d) {
   const r = d.row;
   const logo = getBrandLogo(r.brand);
   const others = d.presence.stores.filter(s => s.id !== r.id);
+  // A site whose links are withheld is named once, however many of the links point to it.
+  const sites = new Set();
+  const sources = [['source', 'หลักฐาน'], ['statusSource', 'สถานะ']].map(([field, label]) => {
+    if (field === 'statusSource' && r.statusSource && r.statusSource === r.source) return '';      // one link for both
+    const site = r[field] ? '' : r[`${field}Site`];
+    if (site && sites.has(site)) return '';
+    if (site) sites.add(site);
+    return sourceLink(r, field, label);
+  }).concat(pointSource(r)).filter(Boolean);
   const coords = hasPoint(r) ? `${r.latitude.toFixed(6)}, ${r.longitude.toFixed(6)}` : 'ยังไม่มีพิกัด';
   const linked = bannersOf(r).slice(1);
   const venueFact = r.venue
@@ -236,7 +263,7 @@ export function renderStore(d) {
         <dt>พิกัด</dt><dd><span class="data-number">${esc(coords)}</span><br><span class="hint" title="${esc(d.geometry.note)}">${esc(d.geometry.label)}${d.coLocated ? ` · ร่วมพิกัดกับอีก ${num(d.coLocated)} สาขา` : ''}</span></dd>
         <dt>ตรวจเมื่อ</dt><dd>${esc(thaiDate(r.checkedOn)) || '—'}</dd>
       </dl>
-      <p class="links">${link(r.source, 'หลักฐาน')} ${r.statusSource && r.statusSource !== r.source ? link(r.statusSource, 'สถานะ') : ''} ${link(r.coordinateSource, 'พิกัด')} ${link(r.mapUrl, 'แผนที่ของร้าน')} ${logo ? link(logo.sourceURL, 'โลโก้') : ''}</p>
+      <p class="links">${sources.join(' ')} ${link(r.mapUrl, 'แผนที่ของร้าน')} ${logo?.sourceURL ? link(logo.sourceURL, 'โลโก้') : ''}</p>
     </section>
     <section class="panel-section"><div class="section-heading">${heading('store', `สาขาอื่นของ ${r.brand}`)}<span class="hint">${num(Math.max(0, d.presence.pos - 1))} สาขา · ${num(d.presence.venues)} ศูนย์การค้า</span></div>
       ${d.presence.areas.length ? `<p class="subtle">${d.presence.areas.map(a => esc(a)).join(' · ')}</p>` : ''}
