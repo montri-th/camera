@@ -25,7 +25,7 @@ import {LANG} from './shell/i18n.js';
 const NUMBER = new Intl.NumberFormat('th-TH', {maximumFractionDigits: 0});
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const num = n => NUMBER.format(n);
-const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
+const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' && !/(^|\.)github(usercontent)?\.com$/.test(u.hostname) ? u.href : ''; } catch { return ''; } };
 const SEGMENT_ORDER = Object.keys(SEGMENTS);
 const segIndex = id => Math.max(0, SEGMENT_ORDER.indexOf(id) + 1);
 /** Production taxonomy of the host (CityMETER supMallType / Grocery store type), in Thai for the panel. */
