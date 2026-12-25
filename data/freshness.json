@@ -1,0 +1,10 @@
+{
+ "schema": "citymeter-freshness/1",
+ "demo": "camera",
+ "builtOn": "2026-12-25",
+ "sources": [
+  {"id": "outlets", "th": "จุดขายกล้อง · ทะเบียนวิจัย CityMETER", "en": "Camera shops · CityMETER research register", "cycle": "round", "newest": "2026-10-23", "readOn": "2026-10-23", "lateAfterDays": 365, "lane": "B", "uses": ["count", "map", "answer", "ranking"], "from": {"newest": "data/camera.json#meta.asOf", "readOn": "data/camera.json#meta.checkedOn", "cycle": "DATA_METHOD.md: “esearch master”"}},
+  {"id": "neighbourhoods", "th": "ขอบเขตย่าน · CityMETER", "en": "Neighbourhood outlines · CityMETER", "cycle": "round", "newest": null, "readOn": "2026-10-23", "lateAfterDays": 365, "lane": "A", "uses": ["rank-title"], "from": {"readOn": "data/neighborhoods.geojson#metadata.checkedOn", "cycle": "DATA_METHOD.md: “CityMETER production neighbourhood layer”"}}
+ ],
+ "noFigures": {"data/brand-logos.json": "logos", "data/provinces.geojson": "outlines and names of areas and lines", "data/venue-buildings.geojson": "shapes of buildings and grounds", "data/venue-logos.json": "logos"}
+}
