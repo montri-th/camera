@@ -58,7 +58,7 @@ export const venueSource = source => (isCityMeterRecord(source) ? '<span class="
 export const pointSource = (row, {brief = false} = {}) => (isCityMeterRecord(row?.coordinateSource)
   ? `<span class="hint">${brief ? 'พิกัด: ระเบียน CityMETER' : 'พิกัดจากระเบียนศูนย์การค้าของ CityMETER'}</span>` : sourceLink(row, 'coordinateSource', 'พิกัด', {brief}));
 
-function thaiDate(iso) {
+export function thaiDate(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return iso || '';
   const [y, m, d] = iso.split('-').map(Number);
   const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -82,7 +82,7 @@ export function metricTile(value, label, kind = '') {
 /** Section heading with a pictogram. */
 export const heading = (kind, text, id = '') => `<h3${id ? ` id="${esc(id)}"` : ''}><i class="pictogram pic-${esc(kind)}" aria-hidden="true"></i>${esc(text)}</h3>`;
 
-function segmentBars(segmentMix, totalBrands, metric = 'brands') {
+export function segmentBars(segmentMix, totalBrands, metric = 'brands') {
   if (!segmentMix.length) return '';
   const max = Math.max(1, ...segmentMix.map(s => metricValue(s, metric)));
   return `<ul class="mix-list" aria-label="ประเภทแบรนด์ (แบรนด์ / สาขา)">${segmentMix.map(s => `
@@ -97,7 +97,10 @@ function segmentBars(segmentMix, totalBrands, metric = 'brands') {
  * focusMode: 'auto' (default — the top areas carry the detail, the rest is quiet),
  * 'explicit' (user-chosen areas) or 'none' (every area in detail).
  */
-export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = [], metric = 'brands'}) {
+/** Under the finding about districts: the way to the neighbourhoods with most brands, and the table. */
+const LEVEL_ACTIONS = count => `${count ? `<button type="button" data-action="explore-top" class="btn">ดู ${num(count)} ย่านที่มีแบรนด์มากที่สุด</button>` : ''}<button type="button" data-action="open-table" class="btn quiet">ดูสาขา</button>`;
+
+export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = [], metric = 'brands', finding = null, areaList = '', boundary = ''}) {
   metric = normalizeCountMetric(metric);
   const countUnit = COUNT_METRICS[metric].unit;
   const count = insight.areas.length;
@@ -106,7 +109,9 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
   const nameList = names.length > 1 ? `${names.slice(0, -1).join(' · ')} และ${names.at(-1)}` : names[0] || '';
   const mode = focused === true ? 'explicit' : focusMode;
   let aha;
-  if (!count && !summary.pos) {
+  // A chosen province is read by its districts (js/area-panel.js); the neighbourhoods with most brands are one press away.
+  if (finding && summary.pos && mode !== 'explicit') aha = finding(LEVEL_ACTIONS(count));
+  else if (!count && !summary.pos) {
     aha = `<section class="aha" aria-label="ข้อค้นพบ"><p class="eyebrow">ข้อค้นพบแรก</p><h2>ยังไม่พบสาขาในชุดข้อมูล</h2>
       <div class="aha-actions"><button type="button" data-action="clear-filter" data-id="all" class="btn">ล้างตัวกรอง</button></div></section>`;
   } else if (!count && venues.some(v => v.mallId)) {
@@ -169,7 +174,7 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
     ${metricTile(summary.venues ?? summary.centers.length, 'ศูนย์การค้า', 'venue')}
     ${overview.areaCount ? metricTile(overview.areaCount, 'ย่าน', 'area') : ''}
   </section>`;
-  return `${aha}${metrics}${provinceList}${rankList}<p class="hint panel-foot">Camera Shops Thailand · ข้อมูล ${esc(thaiDate(asOf))}</p>`;
+  return `${aha}${metrics}${areaList}${provinceList}${rankList}<p class="hint panel-foot">Camera Shops Thailand · ข้อมูล ${esc(thaiDate(asOf))}${boundary ? ` · ${esc(boundary)}` : ''}</p>`;
 }
 
 /* ---------- Neighborhood profile ---------- */
