@@ -96,6 +96,11 @@ research master revision 13:13 UTC มี venue join ของตัวเอง
 
 ข้อมูล Shopping Center เป็นของ production: ชนิดสถานที่ (`supMallType`), GLA พร้อม `glaSource`/`glaConfidence` ไม่สรุปเป็นขนาดตลาดที่วัดยืนยันแล้ว
 
+**จุดอ้างอิงของศูนย์ที่ตรวจใหม่ (0.7.31 อ่านชีต 26 ธ.ค. 2569):** ศูนย์ 5 แห่งใช้จุดที่งานวิจัยตรวจเมื่อ 16 ธ.ค. 2569 แทนจุดเดิม
+ได้แก่ EmQuartier (ย้าย 192 ม.) · EmSphere (101 ม.) · Future Park & Zpell (384 ม.) · Central Westville (90 ม.) · Central Nakhon Si (23 ม.)
+พร้อมร้าน 11 แห่งที่ใช้จุดของศูนย์ รายการอยู่ใน `scripts/host-points.json` และเขียนลงไฟล์ด้วย `scripts/apply-host-points.py`
+จุดนี้ยังเป็นจุดอ้างอิงของศูนย์ ไม่ใช่หน้าร้าน
+
 ## ย่าน = Locale ของ CityMETER production
 
 ย่านไม่ได้วาดขึ้นใหม่: ใช้ **Locale** ของ CityMETER production (Locale Insight) ที่มีสถานที่ของร้านกล้อง (ที่ master จับคู่แล้ว) อย่างน้อยหนึ่งแห่ง — 26 Locale ในกรุงเทพฯ (production ยังไม่มี Locale นอกกรุงเทพฯ) id ของ feature คือ uuid ของ Locale และ `productionUrl` คือหน้า `/v3/citymeter/BKK/L/{uuid}?d=shoppingCenter` รูปทรงถอดจาก vector tile `base/mvt/ML` ที่ z15 รวมชิ้นของ Locale เดียวกัน และลดจุดราว 0.5 ม. (เพื่อแสดงผล) การจับสาขาเข้าย่านใช้ point-in-polygon ของจุด host ไม่ใช้ชื่อ ไม่ใช้ย่านที่ใกล้ที่สุด และ build ตรวจว่าผลตรงกับ `base/locatePoint` ของ production ทุกจุดในกรุงเทพฯ (31/31) — ไม่ตรงคือหยุด build รอยต่อระหว่าง Locale ข้างเคียงอาจซ้อนกันเป็นแถบแคบกว่า 1 ม. จากการลดจุด ใช้ลำดับ id คงที่ตัดสิน รายละเอียดใน [docs/NEIGHBORHOOD_METHOD.md](docs/NEIGHBORHOOD_METHOD.md)
