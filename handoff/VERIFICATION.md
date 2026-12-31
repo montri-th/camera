@@ -1,5 +1,7 @@
 # Verification record — Camera Shops 0.7.24 (2026-12-25)
 
+**Release 0.7.33 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, an open record without a point shows the province it is in, a view about one brand or one company shows all of its places, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point and shows the neighbourhoods where this kind of business gathers. No data file changes. This demo's own tests pass.
+
 Contact data and service addresses out of the published files, quotations out of the documents, one cache tag for every module. No row, point, venue, logo or count changes.
 
 - `python3 -I scripts/publication_filter.py`: 1 outlet (both its links), 1 banner, 1 closed banner, 3 brand marks and 5 venue marks whose source is a LINE page, and 1 video channel in the tags of a building, keep their place and name the site; contact data leaves the note of 1 outlet; 107 venues, the points of 188 outlets, the building file and the neighbourhood file name the CityMETER source in words. A second run changes nothing (`--check`). Field by field against 0.7.23 only links, that note and the manifest differ.
