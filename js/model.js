@@ -188,6 +188,8 @@ export function filterRows(rows, f = {}) {
     if (cohort === 'closed' && !isClosed(source)) continue;
     const r = f.segment ? projectSegment(source, f.segment) : source;
     if (!r) continue;
+    if (f.brand && !(source.brands || [source.brand]).includes(f.brand)) continue;
+    if (f.owner) continue;
     if (f.province && r.province !== f.province) continue;
     if (f.channel && r.channel !== f.channel) continue;
     if (f.venue && r.venue !== f.venue) continue;

@@ -100,7 +100,7 @@ export function segmentBars(segmentMix, totalBrands, metric = 'brands') {
 /** Under the finding about districts: the way to the neighbourhoods with most brands, and the table. */
 const LEVEL_ACTIONS = count => `${count ? `<button type="button" data-action="explore-top" class="btn">ดู ${num(count)} ย่านที่มีแบรนด์มากที่สุด</button>` : ''}<button type="button" data-action="open-table" class="btn quiet">ดูสาขา</button>`;
 
-export function renderOverview({insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = [], metric = 'brands', finding = null, areaList = '', boundary = ''}) {
+export function renderOverview({stands = '', insight, overview, summary, focusMode = 'auto', focused, areaModel, asOf, venues = [], view3d = true, provinces = [], metric = 'brands', finding = null, areaList = '', boundary = ''}) {
   metric = normalizeCountMetric(metric);
   const countUnit = COUNT_METRICS[metric].unit;
   const count = insight.areas.length;
@@ -167,6 +167,7 @@ export function renderOverview({insight, overview, summary, focusMode = 'auto', 
     <ul class="province-list">${provinces.slice(0, 10).map(provinceRow).join('')}</ul>
     ${provinces.length > 10 ? `<details class="province-more"><summary>อีก ${num(provinces.length - 10)} จังหวัด</summary><ul class="province-list">${provinces.slice(10).map(provinceRow).join('')}</ul></details>` : ''}
   </section>` : '';
+  if (stands) aha = stands;      // one brand or one company: where its places are (js/shell/subject.js)
   const narrowed = mode !== 'none' && count > 0 && summary.pos !== insight.totalPos;
   const metrics = `<section class="metrics" aria-label="${narrowed ? 'ตัวเลขของย่านที่โฟกัส' : 'ตัวเลขรวมของข้อมูลที่เลือก'}">
     ${metricTile(summary.brands, `แบรนด์${narrowed ? ' ในโฟกัส' : ''}`, 'brand')}
@@ -287,6 +288,9 @@ export function renderFilterChips(values, labels) {
   const push = (key, text) => chips.push(`<li><button type="button" class="filter-chip" data-action="clear-filter" data-id="${esc(key)}" aria-label="ล้างตัวกรอง ${esc(text)}"><span>${esc(text)}</span><i aria-hidden="true">×</i></button></li>`);
   if (values.search) push('search', `ค้นหา “${values.search}”`);
   if (values.cohort && values.cohort !== DEFAULT_COHORT) push('cohort', labels.cohort[values.cohort] || values.cohort);
+  if (values.brand) push('brand', labels.brand?.[values.brand] || values.brand);
+  if (values.owner) push('owner', values.owner);
+  if (labels.parent) chips.push(`<li><button type="button" class="filter-chip" data-action="open-group" data-value="${esc(labels.parent)}"><span>ทั้งกลุ่ม ${esc(labels.parent)}</span></button></li>`);
   if (values.segment) push('segment', SEGMENTS[values.segment] || values.segment);
   if (values.province) push('province', values.province);
   if (values.channel) push('channel', labels.channel[values.channel] || values.channel);
