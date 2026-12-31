@@ -3,7 +3,7 @@
   "schemaVersion": "1.4.0",
   "documentType": "product-brief",
   "productId": "citymeter-camera-shops",
-  "productVersion": "0.7.33",
+  "productVersion": "0.7.34",
   "updatedOn": "2026-12-31",
   "datasetCheckedOn": "2026-10-23",
   "researchRevision": "2026-10-23",
@@ -38,7 +38,7 @@
   ],
   "changesSince": {
     "from": "Camera Shops0.5.0 snapshot2026-10-22; same Luxury Brands0.5 architecture retained",
-    "ownerInstructions": "2026-10-22: “ทำแบบเดียวกัน” กับ CityMETER Luxury Brands สำหรับ Camera Shops จากชีต research ของร้านกล้อง แล้ว publish ที่ github.com/montri-th/camera",
+    "ownerInstructions": "on 2026-10-22, replicate Luxury Brands for Camera Shops using research data and publish",
     "items": [
       "Current data:253outlet rows/252default,44approved banners/40represented/39default,147venues; scripts/refresh-camera-master.py projects the normalized refreshed master",
       "0.5.2: 111 source features = 76 footprints + 35 parts across 76 of 147 named venues (+7 venues); 160 outlet-building contexts = 145 inside + 12 named contexts with outside points + 3 linked contexts with no selected point. All 253 outlet IDs, 236 points, 17 missing points and 107 accepted CityMETER host records are unchanged. A reviewed, independently identified named host can have an accepted building even without a CityMETER registry join. No outlet/venue point moved and no registry join was upgraded. Preserve point containment, outside named context and missing-point context as different outcomes. The original 103 geometries are preserved and 34 original part ownership links restored; eight acquired/reused features add Fortune Town, Lido Connect, Vanilla Moon, Central Phuket Floresta, Future Park Rangsit, Siam Square One and Central Chidlom. The new hotel part is host-complex context, never proof that each tenant occupies that part. Fortune Town has 17 outlets / 13 counted banners. Retail-parent display top17.5m and hotel-context display top105m are explicit level-count models with source height_m=null, not published metre heights or surveyed measurements. Do not spread hotel/tower height across the retail parent. Unknown source height remains null; 3m fallbacks are display values only.",

@@ -1,6 +1,6 @@
 {
   "artifact": "CityMETER Camera Shops — 3D-first, neighborhood-first camera-shop presence map (same 0.5 architecture as CityMETER Luxury Brands)",
-  "productVersion": "0.7.33",
+  "productVersion": "0.7.34",
   "updatedOn": "2026-12-31",
   "ldsVersion": "0.9.7",
   "release": "v0.9.7-owner.1",
@@ -23,7 +23,7 @@
   },
   "firstAha": "share of distinct shop banners (ร้าน) with an outlet in the top three CityMETER Locales, computed per selection (snapshot, research master revision 2026-10-22 13:13 UTC: 58% = 22 of 38, รัชดา-ตะวันตก · ราชประสงค์ · สยาม); the map opens in the 3D city preset with those three areas focused automatically and the rest of the city quiet; where no Locale holds a row (provinces outside Bangkok) the finding moves to the leading venue that has a host point",
   "focusAndQuiet": {
-    "ownerInstruction": "2026-10-22: show detail only for the focused part; keep the rest quiet; the first view is 3D with the top-3 areas focused; style classy and simplified like an architectural model",
+    "ownerInstruction": "on 2026-10-22, open in architectural 3D highlighting top 3 areas, detailing only the focus",
     "implementation": "app.js focus modes (auto/explicit/none); map-layers.js filled/quiet properties; pins.js context pins; massing.js quiet city tier vs rounded focus tier; camera.js presets; venue-xray.js keeps the venue solid visible on top of the 3D pass; provinces.js frames below zoom 9; Camera: at venue level the detail rows come from the filtered scope (a venue outside the automatic top three keeps its detail)"
   },
   "geometryAndMetricContract": "outlet rows (สาขา), counted shop banners per row (brands + bannerSegments; a co-branded storefront is one outlet), source status and hold labels, CityMETER host representative geometry from the research master's venue join (Shopping Center; the Grocery kind stays supported), held venues without a point, host buildings from the master's building join, and coordinate precision remain explicit; distinct banners never summed across areas; a segment filter projects rows to that segment's banners without mutating them",
